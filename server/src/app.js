@@ -2,6 +2,8 @@ import express from 'express';
 import { pinoHttp } from 'pino-http';
 import { checkDbConnection } from './config/db.js';
 import logger from './config/logger.js';
+import { errorHandler } from './middleware/errorHandler.js';
+import { notFound } from './middleware/notFound.js';
 
 const app = express();
 
@@ -26,6 +28,9 @@ app.get('/health/db', async (_req, res) => {
     return res.status(503).json({ status: 'error', db: 'disconnected' });
   }
 });
+
+app.use(notFound);
+app.use(errorHandler);
 
 export default app;
 
