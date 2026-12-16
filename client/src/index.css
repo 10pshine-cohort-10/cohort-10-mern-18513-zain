@@ -271,3 +271,23 @@ a {
 .editor-box .ProseMirror p {
   margin: 0 0 0.5rem;
 }
+
+.profile-list {
+  margin: 1.25rem 0 0;
+}
+
+.profile-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.profile-row dt {
+  font-weight: 600;
+  color: #4b5563;
+}
+
+.profile-row dd {
+  margin: 0;
+}
