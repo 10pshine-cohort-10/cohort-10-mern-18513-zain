@@ -5,6 +5,7 @@ import { AuthProvider } from './context/AuthContext.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import HomePage from './pages/HomePage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
+import NoteEditorPage from './pages/NoteEditorPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import SignupPage from './pages/SignupPage.jsx';
 
@@ -22,6 +23,22 @@ function App() {
               element={
                 <ProtectedRoute>
                   <DashboardPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/notes/new"
+              element={
+                <ProtectedRoute>
+                  <NoteEditorPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/notes/:id/edit"
+              element={
+                <ProtectedRoute>
+                  <NoteEditorPage />
                 </ProtectedRoute>
               }
             />
