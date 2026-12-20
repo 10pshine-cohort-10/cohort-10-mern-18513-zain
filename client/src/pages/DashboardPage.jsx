@@ -5,9 +5,11 @@ import { deleteNoteRequest, fetchNotes } from '../api/notesApi.js';
 import ConfirmModal from '../components/ConfirmModal.jsx';
 import NoteCard from '../components/NoteCard.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 
 function DashboardPage() {
   const { user } = useAuth();
+  const { showToast } = useToast();
   const [notes, setNotes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -42,6 +44,7 @@ function DashboardPage() {
       await deleteNoteRequest(noteToDelete.id);
       setNotes((prev) => prev.filter((note) => note.id !== noteToDelete.id));
       setNoteToDelete(null);
+      showToast('Note deleted');
     } catch (err) {
       setError(err.response?.data?.error || 'Could not delete note.');
     } finally {

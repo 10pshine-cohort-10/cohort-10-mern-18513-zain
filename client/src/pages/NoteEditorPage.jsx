@@ -7,6 +7,7 @@ import {
   updateNoteRequest,
 } from '../api/notesApi.js';
 import RichTextEditor from '../components/RichTextEditor.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 
 function getPlainText(html) {
   return (html || '')
@@ -19,6 +20,7 @@ function NoteEditorPage() {
   const { id } = useParams();
   const isEditing = Boolean(id);
   const navigate = useNavigate();
+  const { showToast } = useToast();
 
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
@@ -72,13 +74,14 @@ function NoteEditorPage() {
       } else {
         await createNoteRequest(payload);
       }
+      showToast('Note saved');
       navigate('/dashboard');
     } catch (err) {
       setError(err.response?.data?.error || 'Could not save note.');
     } finally {
       setSaving(false);
     }
-  }, [content, id, isEditing, navigate, saving, title]);
+  }, [content, id, isEditing, navigate, saving, showToast, title]);
 
   useEffect(() => {
     function handleKeyDown(event) {
