@@ -1,11 +1,25 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FileText, LayoutGrid, List, Plus, Search, X } from 'lucide-react';
-import { deleteNoteRequest, fetchNotes } from '../api/notesApi.js';
+import {
+  Download,
+  FileText,
+  LayoutGrid,
+  List,
+  Plus,
+  Search,
+  Upload,
+  X,
+} from 'lucide-react';
+import {
+  createNoteRequest,
+  deleteNoteRequest,
+  fetchNotes,
+} from '../api/notesApi.js';
 import ConfirmModal from '../components/ConfirmModal.jsx';
 import NoteCard from '../components/NoteCard.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
+import { downloadNotesFile, parseImportedNotes } from '../utils/noteTransfer.js';
 
 function stripHtml(html) {
   return (html || '').replace(/<[^>]+>/g, ' ').toLowerCase();
@@ -22,6 +36,8 @@ function DashboardPage() {
   const [sortBy, setSortBy] = useState('newest');
   const [noteToDelete, setNoteToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const fileInputRef = useRef(null);
 
   useEffect(() => {
     async function loadNotes() {
@@ -78,6 +94,46 @@ function DashboardPage() {
     }
   }
 
+  function handleExport() {
+    if (notes.length === 0) {
+      return;
+    }
+    downloadNotesFile(notes);
+    showToast('Notes exported');
+  }
+
+  async function handleImportFile(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) {
+      return;
+    }
+
+    setError('');
+    setImporting(true);
+    try {
+      const rawText = await file.text();
+      const importedItems = parseImportedNotes(file.name, rawText);
+      const createdNotes = [];
+
+      for (const item of importedItems) {
+        const created = await createNoteRequest(item);
+        createdNotes.push(created);
+      }
+
+      setNotes((prev) => [...createdNotes, ...prev]);
+      showToast(
+        createdNotes.length === 1
+          ? '1 note imported'
+          : `${createdNotes.length} notes imported`,
+      );
+    } catch (err) {
+      setError(err.response?.data?.error || err.message || 'Could not import file.');
+    } finally {
+      setImporting(false);
+    }
+  }
+
   return (
     <section className="dashboard-page">
       <div className="dashboard-header">
@@ -94,6 +150,38 @@ function DashboardPage() {
         </div>
 
         <div className="dashboard-controls">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json,.txt,.md"
+            className="sr-only"
+            onChange={handleImportFile}
+            aria-label="Import notes file"
+          />
+
+          <div className="view-toggle" role="group" aria-label="Import and export">
+            <button
+              type="button"
+              className="view-toggle-btn"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={importing}
+              title="Import notes"
+              aria-label="Import notes"
+            >
+              <Upload size={15} />
+            </button>
+            <button
+              type="button"
+              className="view-toggle-btn"
+              onClick={handleExport}
+              disabled={notes.length === 0}
+              title="Export notes"
+              aria-label="Export notes"
+            >
+              <Download size={15} />
+            </button>
+          </div>
+
           <div className="view-toggle" role="group" aria-label="Layout view">
             <button
               type="button"
