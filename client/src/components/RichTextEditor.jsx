@@ -2,6 +2,17 @@ import { useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
+import {
+  Bold,
+  Heading2,
+  Italic,
+  List,
+  ListOrdered,
+  Quote,
+  Redo2,
+  Strikethrough,
+  Undo2,
+} from 'lucide-react';
 
 function RichTextEditor({ value, onChange }) {
   const editor = useEditor({
@@ -24,55 +35,95 @@ function RichTextEditor({ value, onChange }) {
 
   return (
     <div className="editor-wrapper">
-      <div className="editor-toolbar">
+      <div className="editor-toolbar" role="toolbar" aria-label="Formatting">
         <button
           type="button"
-          className={`toolbar-btn ${editor.isActive('bold') ? 'active' : ''}`}
+          className={`toolbar-btn${editor.isActive('bold') ? ' active' : ''}`}
           onClick={() => editor.chain().focus().toggleBold().run()}
+          title="Bold"
+          aria-label="Bold"
         >
-          Bold
+          <Bold size={15} />
         </button>
         <button
           type="button"
-          className={`toolbar-btn ${editor.isActive('italic') ? 'active' : ''}`}
+          className={`toolbar-btn${editor.isActive('italic') ? ' active' : ''}`}
           onClick={() => editor.chain().focus().toggleItalic().run()}
+          title="Italic"
+          aria-label="Italic"
         >
-          Italic
+          <Italic size={15} />
         </button>
         <button
           type="button"
-          className={`toolbar-btn ${editor.isActive('strike') ? 'active' : ''}`}
+          className={`toolbar-btn${editor.isActive('strike') ? ' active' : ''}`}
           onClick={() => editor.chain().focus().toggleStrike().run()}
+          title="Strikethrough"
+          aria-label="Strikethrough"
         >
-          Strike
+          <Strikethrough size={15} />
         </button>
+
+        <span className="toolbar-divider" aria-hidden="true" />
+
         <button
           type="button"
-          className={`toolbar-btn ${editor.isActive('heading', { level: 2 }) ? 'active' : ''}`}
+          className={`toolbar-btn${editor.isActive('heading', { level: 2 }) ? ' active' : ''}`}
           onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
+          title="Heading"
+          aria-label="Heading"
         >
-          H2
+          <Heading2 size={15} />
         </button>
         <button
           type="button"
-          className={`toolbar-btn ${editor.isActive('bulletList') ? 'active' : ''}`}
+          className={`toolbar-btn${editor.isActive('bulletList') ? ' active' : ''}`}
           onClick={() => editor.chain().focus().toggleBulletList().run()}
+          title="Bullet list"
+          aria-label="Bullet list"
         >
-          Bullets
+          <List size={15} />
         </button>
         <button
           type="button"
-          className={`toolbar-btn ${editor.isActive('orderedList') ? 'active' : ''}`}
+          className={`toolbar-btn${editor.isActive('orderedList') ? ' active' : ''}`}
           onClick={() => editor.chain().focus().toggleOrderedList().run()}
+          title="Numbered list"
+          aria-label="Numbered list"
         >
-          Numbered
+          <ListOrdered size={15} />
         </button>
         <button
           type="button"
-          className={`toolbar-btn ${editor.isActive('blockquote') ? 'active' : ''}`}
+          className={`toolbar-btn${editor.isActive('blockquote') ? ' active' : ''}`}
           onClick={() => editor.chain().focus().toggleBlockquote().run()}
+          title="Quote"
+          aria-label="Quote"
         >
-          Quote
+          <Quote size={15} />
+        </button>
+
+        <span className="toolbar-divider" aria-hidden="true" />
+
+        <button
+          type="button"
+          className="toolbar-btn"
+          onClick={() => editor.chain().focus().undo().run()}
+          disabled={!editor.can().undo()}
+          title="Undo"
+          aria-label="Undo"
+        >
+          <Undo2 size={15} />
+        </button>
+        <button
+          type="button"
+          className="toolbar-btn"
+          onClick={() => editor.chain().focus().redo().run()}
+          disabled={!editor.can().redo()}
+          title="Redo"
+          aria-label="Redo"
+        >
+          <Redo2 size={15} />
         </button>
       </div>
 
