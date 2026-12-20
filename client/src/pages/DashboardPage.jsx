@@ -15,7 +15,6 @@ import {
   deleteNoteRequest,
   fetchNotes,
 } from '../api/notesApi.js';
-import ConfirmModal from '../components/ConfirmModal.jsx';
 import NoteCard from '../components/NoteCard.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
@@ -34,8 +33,6 @@ function DashboardPage() {
   const [viewMode, setViewMode] = useState('grid');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('newest');
-  const [noteToDelete, setNoteToDelete] = useState(null);
-  const [deleting, setDeleting] = useState(false);
   const [importing, setImporting] = useState(false);
   const fileInputRef = useRef(null);
 
@@ -75,22 +72,14 @@ function DashboardPage() {
     });
   }, [notes, searchQuery, sortBy]);
 
-  async function handleConfirmDelete() {
-    if (!noteToDelete) {
-      return;
-    }
-
+  async function handleMoveToTrash(note) {
     setError('');
-    setDeleting(true);
     try {
-      await deleteNoteRequest(noteToDelete.id);
-      setNotes((prev) => prev.filter((note) => note.id !== noteToDelete.id));
-      setNoteToDelete(null);
-      showToast('Note deleted');
+      await deleteNoteRequest(note.id);
+      setNotes((prev) => prev.filter((item) => item.id !== note.id));
+      showToast('Moved to trash');
     } catch (err) {
-      setError(err.response?.data?.error || 'Could not delete note.');
-    } finally {
-      setDeleting(false);
+      setError(err.response?.data?.error || 'Could not move note to trash.');
     }
   }
 
@@ -296,26 +285,12 @@ function DashboardPage() {
             <NoteCard
               key={note.id}
               note={note}
-              onDelete={setNoteToDelete}
+              onDelete={handleMoveToTrash}
               viewMode={viewMode}
             />
           ))}
         </div>
       )}
-
-      <ConfirmModal
-        open={Boolean(noteToDelete)}
-        title="Delete note?"
-        message={
-          noteToDelete
-            ? `"${noteToDelete.title}" will be permanently removed.`
-            : ''
-        }
-        confirmLabel="Delete"
-        busy={deleting}
-        onConfirm={handleConfirmDelete}
-        onCancel={() => setNoteToDelete(null)}
-      />
     </section>
   );
 }

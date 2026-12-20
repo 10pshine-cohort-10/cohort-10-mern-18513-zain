@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { deleteNoteRequest, fetchNotes } from '../api/notesApi.js';
@@ -20,7 +20,7 @@ describe('DashboardPage', () => {
     jest.clearAllMocks();
   });
 
-  it('renders fetched notes and allows deleting a note via confirmation modal', async () => {
+  it('renders fetched notes and moves a note to trash on delete', async () => {
     try {
       const user = userEvent.setup();
       fetchNotes.mockResolvedValueOnce([
@@ -31,7 +31,7 @@ describe('DashboardPage', () => {
           updated_at: '2026-12-11T08:00:00.000Z',
         },
       ]);
-      deleteNoteRequest.mockResolvedValueOnce({ message: 'Deleted' });
+      deleteNoteRequest.mockResolvedValueOnce({ message: 'Note moved to trash' });
 
       render(
         <MemoryRouter>
@@ -44,9 +44,6 @@ describe('DashboardPage', () => {
       expect(document.querySelector('script')).toBeNull();
 
       await user.click(screen.getByRole('button', { name: /delete shopping list/i }));
-
-      const dialog = screen.getByRole('dialog');
-      await user.click(within(dialog).getByRole('button', { name: /^delete$/i }));
 
       expect(deleteNoteRequest).toHaveBeenCalledWith(1);
       expect(screen.queryByText('Shopping List')).not.toBeInTheDocument();

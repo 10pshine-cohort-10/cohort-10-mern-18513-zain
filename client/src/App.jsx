@@ -11,6 +11,7 @@ import NoteEditorPage from './pages/NoteEditorPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
 import SignupPage from './pages/SignupPage.jsx';
+import TrashPage from './pages/TrashPage.jsx';
 
 function App() {
   return (
@@ -52,6 +53,14 @@ function App() {
                   element={
                     <ProtectedRoute>
                       <ProfilePage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/trash"
+                  element={
+                    <ProtectedRoute>
+                      <TrashPage />
                     </ProtectedRoute>
                   }
                 />

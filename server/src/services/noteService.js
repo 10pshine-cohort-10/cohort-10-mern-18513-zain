@@ -3,8 +3,12 @@ import { AppError } from '../errors/AppError.js';
 import {
   createNote,
   deleteNote,
+  emptyTrash,
   findNoteByIdAndUserId,
   findNotesByUserId,
+  findTrashedNotesByUserId,
+  permanentlyDeleteNote,
+  restoreNote,
   updateNote,
 } from '../repositories/noteRepository.js';
 
@@ -70,6 +74,14 @@ export async function listUserNotes(userId) {
   }
 }
 
+export async function listTrashedNotes(userId) {
+  try {
+    return await findTrashedNotesByUserId(userId);
+  } catch (err) {
+    throw err;
+  }
+}
+
 export async function getUserNote(userId, rawId) {
   try {
     const id = parseNoteId(rawId);
@@ -118,6 +130,42 @@ export async function deleteUserNote(userId, rawId) {
     if (!deleted) {
       throw new AppError('Note not found', 404);
     }
+  } catch (err) {
+    throw err;
+  }
+}
+
+export async function restoreUserNote(userId, rawId) {
+  try {
+    const id = parseNoteId(rawId);
+    const restored = await restoreNote(id, userId);
+
+    if (!restored) {
+      throw new AppError('Note not found in trash', 404);
+    }
+
+    return restored;
+  } catch (err) {
+    throw err;
+  }
+}
+
+export async function permanentlyDeleteUserNote(userId, rawId) {
+  try {
+    const id = parseNoteId(rawId);
+    const removed = await permanentlyDeleteNote(id, userId);
+
+    if (!removed) {
+      throw new AppError('Note not found in trash', 404);
+    }
+  } catch (err) {
+    throw err;
+  }
+}
+
+export async function emptyUserTrash(userId) {
+  try {
+    return await emptyTrash(userId);
   } catch (err) {
     throw err;
   }

@@ -4,8 +4,12 @@ import { pool } from '../src/config/db.js';
 import {
   createNote,
   deleteNote,
+  emptyTrash,
   getNote,
   listNotes,
+  listTrash,
+  permanentDeleteNote,
+  restoreNote,
   updateNote,
 } from '../src/controllers/noteController.js';
 import { createUserNote, getUserNote } from '../src/services/noteService.js';
@@ -161,7 +165,7 @@ describe('Notes Service & Controller', () => {
       }
     });
 
-    it('deleteNote returns 200 when deleted', async () => {
+    it('deleteNote returns 200 when moved to trash', async () => {
       try {
         sinon.stub(pool, 'query').resolves([{ affectedRows: 1 }]);
 
@@ -175,7 +179,86 @@ describe('Notes Service & Controller', () => {
         await deleteNote(req, res, sinon.spy());
 
         expect(res.statusCode).to.equal(200);
-        expect(res.body).to.deep.equal({ message: 'Note deleted successfully' });
+        expect(res.body).to.deep.equal({ message: 'Note moved to trash' });
+      } catch (err) {
+        throw err;
+      }
+    });
+
+    it('listTrash returns 200 with trashed notes', async () => {
+      try {
+        const notes = [{ id: 2, title: 'Deleted', content: '<p>Old</p>' }];
+        sinon.stub(pool, 'query').resolves([notes]);
+
+        const req = { user: { id: 1 } };
+        const res = createMockRes();
+
+        await listTrash(req, res, sinon.spy());
+
+        expect(res.statusCode).to.equal(200);
+        expect(res.body).to.deep.equal({ notes });
+      } catch (err) {
+        throw err;
+      }
+    });
+
+    it('restoreNote returns 200 with the restored note', async () => {
+      try {
+        const note = { id: 2, title: 'Restored', content: '<p>Back</p>' };
+        const queryStub = sinon.stub(pool, 'query');
+        queryStub.onCall(0).resolves([{ affectedRows: 1 }]);
+        queryStub.onCall(1).resolves([[note]]);
+
+        const req = {
+          user: { id: 1 },
+          params: { id: '2' },
+          log: { info: sinon.spy() },
+        };
+        const res = createMockRes();
+
+        await restoreNote(req, res, sinon.spy());
+
+        expect(res.statusCode).to.equal(200);
+        expect(res.body).to.deep.equal({ note });
+      } catch (err) {
+        throw err;
+      }
+    });
+
+    it('permanentDeleteNote returns 200 when permanently deleted', async () => {
+      try {
+        sinon.stub(pool, 'query').resolves([{ affectedRows: 1 }]);
+
+        const req = {
+          user: { id: 1 },
+          params: { id: '2' },
+          log: { info: sinon.spy() },
+        };
+        const res = createMockRes();
+
+        await permanentDeleteNote(req, res, sinon.spy());
+
+        expect(res.statusCode).to.equal(200);
+        expect(res.body).to.deep.equal({ message: 'Note permanently deleted' });
+      } catch (err) {
+        throw err;
+      }
+    });
+
+    it('emptyTrash returns 200 with deletedCount', async () => {
+      try {
+        sinon.stub(pool, 'query').resolves([{ affectedRows: 3 }]);
+
+        const req = {
+          user: { id: 1 },
+          log: { info: sinon.spy() },
+        };
+        const res = createMockRes();
+
+        await emptyTrash(req, res, sinon.spy());
+
+        expect(res.statusCode).to.equal(200);
+        expect(res.body).to.deep.equal({ message: 'Trash emptied', deletedCount: 3 });
       } catch (err) {
         throw err;
       }
