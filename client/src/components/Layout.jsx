@@ -3,9 +3,9 @@ import Navbar from './Navbar.jsx';
 
 function Layout({ children }) {
   return (
-    <div className="app-shell">
+    <div className="app-container">
       <Navbar />
-      <main className="container">{children}</main>
+      <main className="app-main">{children}</main>
     </div>
   );
 }
