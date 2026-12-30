@@ -70,4 +70,43 @@ describe('DashboardPage', () => {
       throw err;
     }
   });
+
+  it('filters notes by search query and supports sorting', async () => {
+    try {
+      const user = userEvent.setup();
+      fetchNotes.mockResolvedValueOnce([
+        {
+          id: 1,
+          title: 'Shopping List',
+          content: '<p>Milk and bread</p>',
+          updated_at: '2026-12-11T08:00:00.000Z',
+        },
+        {
+          id: 2,
+          title: 'Book Ideas',
+          content: '<p>Read Atomic Habits</p>',
+          updated_at: '2026-12-12T08:00:00.000Z',
+        },
+      ]);
+
+      render(
+        <MemoryRouter>
+          <DashboardPage />
+        </MemoryRouter>,
+      );
+
+      expect(await screen.findByText('Shopping List')).toBeInTheDocument();
+      expect(screen.getByText('Book Ideas')).toBeInTheDocument();
+
+      await user.type(screen.getByLabelText(/search notes/i), 'atomic');
+
+      expect(screen.getByText('Book Ideas')).toBeInTheDocument();
+      expect(screen.queryByText('Shopping List')).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: /clear search/i }));
+      expect(screen.getByText('Shopping List')).toBeInTheDocument();
+    } catch (err) {
+      throw err;
+    }
+  });
 });

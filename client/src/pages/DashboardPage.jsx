@@ -1,11 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FileText, LayoutGrid, List, Plus } from 'lucide-react';
+import { FileText, LayoutGrid, List, Plus, Search, X } from 'lucide-react';
 import { deleteNoteRequest, fetchNotes } from '../api/notesApi.js';
 import ConfirmModal from '../components/ConfirmModal.jsx';
 import NoteCard from '../components/NoteCard.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
+
+function stripHtml(html) {
+  return (html || '').replace(/<[^>]+>/g, ' ').toLowerCase();
+}
 
 function DashboardPage() {
   const { user } = useAuth();
@@ -14,6 +18,8 @@ function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [viewMode, setViewMode] = useState('grid');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState('newest');
   const [noteToDelete, setNoteToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -32,6 +38,26 @@ function DashboardPage() {
 
     loadNotes();
   }, []);
+
+  const visibleNotes = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    const filtered = query
+      ? notes.filter(
+          (note) =>
+            (note.title || '').toLowerCase().includes(query) ||
+            stripHtml(note.content).includes(query),
+        )
+      : notes;
+
+    return [...filtered].sort((a, b) => {
+      if (sortBy === 'title') {
+        return (a.title || '').localeCompare(b.title || '');
+      }
+      const timeA = new Date(a.updated_at || a.created_at || 0).getTime();
+      const timeB = new Date(b.updated_at || b.created_at || 0).getTime();
+      return sortBy === 'oldest' ? timeA - timeB : timeB - timeA;
+    });
+  }, [notes, searchQuery, sortBy]);
 
   async function handleConfirmDelete() {
     if (!noteToDelete) {
@@ -96,6 +122,43 @@ function DashboardPage() {
         </div>
       </div>
 
+      {!loading && notes.length > 0 && (
+        <div className="filter-bar">
+          <div className="search-field">
+            <Search size={15} className="search-icon" aria-hidden="true" />
+            <input
+              type="text"
+              className="input search-input"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search notes..."
+              aria-label="Search notes"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                className="search-clear"
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear search"
+              >
+                <X size={14} />
+              </button>
+            )}
+          </div>
+
+          <select
+            className="input sort-select"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            aria-label="Sort notes"
+          >
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="title">Title A–Z</option>
+          </select>
+        </div>
+      )}
+
       {error && (
         <div className="error-box" role="alert">
           {error}
@@ -124,9 +187,24 @@ function DashboardPage() {
             New note
           </Link>
         </section>
+      ) : visibleNotes.length === 0 ? (
+        <section className="card empty-state">
+          <span className="empty-icon" aria-hidden="true">
+            <Search size={20} />
+          </span>
+          <h2>No matching notes</h2>
+          <p className="muted-text">Try a different word or clear your search.</p>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => setSearchQuery('')}
+          >
+            Clear search
+          </button>
+        </section>
       ) : (
         <div className={viewMode === 'list' ? 'notes-list' : 'notes-grid'}>
-          {notes.map((note) => (
+          {visibleNotes.map((note) => (
             <NoteCard
               key={note.id}
               note={note}
