@@ -38,6 +38,12 @@ function Navbar({ title = 'Notio' }) {
               Notes
             </Link>
             <Link
+              to="/trash"
+              className={`nav-link${location.pathname === '/trash' ? ' active' : ''}`}
+            >
+              Trash
+            </Link>
+            <Link
               to="/profile"
               className={`icon-btn${location.pathname === '/profile' ? ' active' : ''}`}
               title="Profile"
