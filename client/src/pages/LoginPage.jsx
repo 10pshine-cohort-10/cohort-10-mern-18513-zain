@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 
 function LoginPage() {
@@ -8,6 +9,7 @@ function LoginPage() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -29,61 +31,82 @@ function LoginPage() {
       await login({ email: email.trim(), password });
       navigate('/dashboard');
     } catch (err) {
-      setError(err.response?.data?.error || 'Failed to log in. Please try again.');
+      setError(err.response?.data?.error || 'Could not log in. Please try again.');
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <section className="card form-card">
-      <h1>Log In</h1>
-      <p className="muted-text">Sign in to access your personal notes.</p>
-
-      {error && (
-        <div className="error-box" role="alert">
-          {error}
-        </div>
-      )}
-
-      <form className="form" onSubmit={handleSubmit}>
-        <div className="form-group">
-          <label htmlFor="login-email">Email</label>
-          <input
-            id="login-email"
-            type="email"
-            className="input"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
-            autoComplete="email"
-            required
-          />
+    <div className="auth-shell">
+      <section className="card auth-card">
+        <div className="auth-header">
+          <h1 className="auth-title">Welcome back</h1>
+          <p className="auth-subtitle">Sign in to open your notes.</p>
         </div>
 
-        <div className="form-group">
-          <label htmlFor="login-password">Password</label>
-          <input
-            id="login-password"
-            type="password"
-            className="input"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Enter your password"
-            autoComplete="current-password"
-            required
-          />
-        </div>
+        {error && (
+          <div className="error-box" role="alert">
+            {error}
+          </div>
+        )}
 
-        <button type="submit" className="btn btn-primary" disabled={submitting}>
-          {submitting ? 'Logging in...' : 'Log In'}
-        </button>
-      </form>
+        <form className="form" onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label htmlFor="login-email">Email</label>
+            <input
+              id="login-email"
+              type="email"
+              className="input"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              autoComplete="email"
+              required
+            />
+          </div>
 
-      <p className="muted-text form-footer">
-        Don&apos;t have an account? <Link to="/signup">Sign up</Link>
-      </p>
-    </section>
+          <div className="form-group">
+            <label htmlFor="login-password">Password</label>
+            <div className="password-field">
+              <input
+                id="login-password"
+                type={showPassword ? 'text' : 'password'}
+                className="input"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Your password"
+                autoComplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                className="password-toggle"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide' : 'Show'}
+              >
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" className="btn btn-primary auth-submit" disabled={submitting}>
+            {submitting ? (
+              <>
+                <span className="spinner" aria-hidden="true" />
+                Logging in...
+              </>
+            ) : (
+              'Log in'
+            )}
+          </button>
+        </form>
+
+        <p className="muted-text form-footer">
+          New here? <Link to="/signup">Create an account</Link>
+        </p>
+      </section>
+    </div>
   );
 }
 
