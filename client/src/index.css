@@ -460,8 +460,13 @@ select:focus {
   transition: var(--transition);
 }
 
-.view-toggle-btn:hover {
+.view-toggle-btn:hover:not(:disabled) {
   color: var(--text-primary);
+}
+
+.view-toggle-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 .view-toggle-btn.active {
